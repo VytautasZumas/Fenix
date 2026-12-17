@@ -1,198 +1,152 @@
-<img width="691" height="593" alt="image" src="https://github.com/user-attachments/assets/ef0f1135-6ae1-4eaf-a0cc-bd907b9ee491" />
+<p align="center">
+  <img src="static/img/logo.png" alt="Fênix" width="140">
+</p>
 
-# Fenix
-Ferramenta gratuita desenvolvida especificamente para apoiar investigações envolvendo criptoativos. A Fenix surgiu a partir das dificuldades enfrentadas por profissionais ao se depararem com uma seed de recuperação e a necessidade de derivar endereços em profundidade suficiente para localizar saldos ocultos em carteiras de ativos virtuais.
+<h1 align="center">Fênix</h1>
+<p align="center"><strong>Apoio em Recuperação de Ativos Virtuais</strong></p>
 
-Para uso imediato, baixe o arquivo .zip da versão mais recente na página [Releases](https://github.com/VytautasZumas/Fenix/releases) (atualmente **Fenix v7.0-beta**), descompacte mantendo a estrutura de pastas e execute `Fenix.exe` (compatível apenas com o sistema operacional Windows).
+<p align="center">
+  <a href="https://github.com/VytautasZumas/Fenix/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/VytautasZumas/Fenix?label=vers%C3%A3o"></a>
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-execut%C3%A1vel-0078D6">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776AB">
+</p>
 
-Os scripts fonte estão organizados nas demais pastas, sendo necessário possuir o Python instalado e realizar a instalação das bibliotecas listadas no arquivo requirements.txt. Instruções detalhadas de instalação, testes e empacotamento estão em [DEPLOY.md](DEPLOY.md). Os binários do `monero-wallet-rpc` (usados na análise Monero) não ficam no código-fonte; eles vão embutidos no executável da Release (veja `bins/monero/README.md`).
+Ferramenta gratuita desenvolvida para apoiar investigações envolvendo criptoativos. A Fênix surgiu das dificuldades enfrentadas por profissionais ao se depararem com uma seed de recuperação e a necessidade de derivar endereços em profundidade suficiente para localizar saldos ocultos em carteiras de ativos virtuais.
 
-É imprescindível para o bom funcionamento do sistema a inserção das chaves de API da Etherscan e da Trongrid, a fim de permitir a consulta correta dos endereços gerados. É possível realizar o upload de um arquivo .txt contendo as chaves, o qual deve seguir o formato do arquivo modelo `api_keys.example.txt` disponível no repositório. Nas redes que o plano grátis da Etherscan não cobre (BSC, Base, Optimism, Avalanche, Gnosis, Linea, Scroll), a Fenix usa automaticamente fontes gratuitas alternativas e avisa o que não pôde ser verificado.
+A partir de uma seed apreendida (frase de 12/24 palavras, placa metálica, QR ou anotação parcial), a Fênix deriva os endereços das principais redes, consulta saldos, tokens, NFTs e histórico, e ajuda a reconstruir seeds incompletas ou com erro.
 
-# Guia de Instalação
-Visão geral: A aplicação é um servidor web Flask que renderiza um front-end estático (HTML/CSS/JS) e expõe rotas para: converter códigos “1248” em seed BIP39 e derivar endereços para múltiplas redes, consultando saldos e histórico via APIs públicas (Blockstream, Etherscan v2-unified/Chainscan, TronGrid) e preços via CoinGecko.​
+![Buscar Ativos](docs/img/01-buscar-ativos.png)
 
-Requisitos: Sistema operacional: Windows, macOS ou Linux com rede e navegador atualizados.​
+## Sumário
 
-Python: 3.11 recomendado (3.10–3.12 também deve funcionar).​
+- [Funcionalidades](#funcionalidades)
+- [Uso rápido (Windows)](#uso-rápido-windows)
+- [Chaves de API](#chaves-de-api)
+- [Telas](#telas)
+- [Rodar a partir do código-fonte](#rodar-a-partir-do-código-fonte)
+- [Solução de problemas](#solução-de-problemas)
+- [Segurança e uso responsável](#segurança-e-uso-responsável)
 
-Chaves de API:
+## Funcionalidades
 
-Ethereum/EVM: uma chave compatível com API Etherscan v2 Unified, usada também em BSC/Polygon/Base/Optimism/Arbitrum via “chainid” na mesma base de endpoint.​
+| Ferramenta | O que faz |
+|---|---|
+| **Buscar Ativos** | Deriva endereços a partir de uma seed BIP39 ou Electrum (com passphrase opcional) e verifica saldo, tokens, NFTs e histórico. Detecta o tipo da seed e sugere os caminhos de derivação das carteiras mais comuns, ou da carteira usada pelo investigado. Exporta CSV. |
+| **Recuperar Seed** | Reconstrói seeds com palavra faltante, erro de digitação ou OCR, palavras fora de ordem, casos mistos e passphrase. Um endereço-alvo opcional descarta as candidatas erradas. |
+| **Identificar Seed** | Descobre se a frase é BIP39, Electrum, Monero, SLIP39 (Shamir), Aezeed (Lightning), Algorand, TON e outros. Também reconhece chaves (xprv, WIF, hex). Funciona offline. |
+| **Decodificar QR** | Lê QR codes e fotos de seeds (com OCR opcional) e devolve a frase para a busca. |
+| **Placa 1248** | Converte placas metálicas no padrão 1248 (e placas de prefixo de 4 letras) em palavras BIP39. |
+| **Monero (XMR)** | Analisa seeds Monero de 16 ou 25 palavras com janela de datas/blocos, usando o `monero-wallet-rpc` embutido. |
 
-Tron: TRON-PRO-API-KEY para api.trongrid.io.​
+**Redes consultadas:** Bitcoin (P2PKH, P2SH, Bech32, Taproot), Ethereum, BNB Smart Chain, Polygon, Base, Optimism, Arbitrum, Avalanche, Gnosis, Linea, Scroll, Blast, TRON, Solana, Litecoin, Dogecoin, Dash, Bitcoin Cash, Zcash e Monero.
 
-Para BTC (Blockstream): não requer chave.​
+**Interface:** tema claro ou escuro, português ou inglês, avisos claros quando alguma consulta falha (uma consulta que falhou nunca aparece como "carteira vazia").
 
-Baixar o código: No GitHub, clique em Code > Download ZIP, e salve o arquivo em uma pasta local (ex.: Downloads/FenixApp).​
+## Uso rápido (Windows)
 
-Extraia o ZIP. Garanta que os arquivos fiquem na mesma hierarquia indicada abaixo (não deixe uma pasta “dentro da outra” após a extração).​
+1. Abra a página [**Releases**](https://github.com/VytautasZumas/Fenix/releases/latest) e baixe o arquivo `.zip` da versão mais recente (atualmente **Fenix v7.0-beta**).
+2. Descompacte o `.zip` **mantendo a estrutura de pastas** (o `Fenix.exe` precisa ficar ao lado da pasta `_internal`).
+3. Execute `Fenix.exe`. A Fênix abre numa janela própria. Se a janela não abrir, ela usa o navegador automaticamente.
+4. Informe as [chaves de API](#chaves-de-api) e comece a busca.
 
-Estrutura de pastas correta
-Organize a estrutura exatamente assim (respeite nomes e caixa baixa/alta):​
+> O antivírus pode bloquear o `monero-wallet-rpc` (usado só na análise Monero). Veja [Solução de problemas](#solução-de-problemas).
 
-raiz_do_projeto/
+## Chaves de API
 
-app.py
+As chaves são gratuitas e permitem que a Fênix consulte os endereços gerados nas blockchains. Elas ficam só no seu computador: são enviadas apenas aos serviços de consulta correspondentes e não são gravadas pelo programa.
 
-templates/
+| Chave | Para quê | Necessária? | Onde gerar |
+|---|---|---|---|
+| **Etherscan** (`ethereum`) | Redes EVM (Ethereum, Polygon, Arbitrum e demais) | **Sim**, na prática | [etherscan.io/apidashboard](https://etherscan.io/apidashboard) |
+| **TronGrid** (`tron`) | Saldo e histórico TRON | Recomendada (sem ela os limites são bem menores) | [trongrid.io/dashboard/keys](https://www.trongrid.io/dashboard/keys) |
+| **TronScan** (`tronscan`) | Lista completa de tokens TRC-20 | Opcional | [tronscan.org](https://tronscan.org/) (menu da conta > API Keys) |
 
-index.html
+Bitcoin, Solana, Litecoin, Dogecoin, Dash, Bitcoin Cash, Zcash e Monero não precisam de chave.
 
-static/
+### Como obter a chave da Etherscan
 
-style.css
+1. Crie uma conta gratuita em [etherscan.io/register](https://etherscan.io/register) e confirme o e-mail.
+2. Acesse [etherscan.io/apidashboard](https://etherscan.io/apidashboard) e clique em **Add** para criar uma chave.
+3. Copie o **API Key Token** gerado.
 
-script.js
+<img width="1308" alt="Painel de chaves da Etherscan" src="https://github.com/user-attachments/assets/fd8bb074-b0f1-43d8-93de-16d1f49c9063" />
 
-utils/
+> **Plano gratuito da Etherscan:** desde 2025 o plano grátis não cobre BSC, Base, Optimism, Avalanche, Gnosis, Scroll e Blast, e limita o uso a 3 consultas por segundo. Nessas redes a Fênix passa automaticamente para fontes gratuitas alternativas (Blockscout, Routescan e nós públicos) e avisa, no resultado, o que não pôde ser verificado. Para cobertura completa dessas redes é preciso um plano pago da Etherscan. A Blast ainda não tem fonte gratuita alternativa.
 
-wallet_derivation.py
+### Como obter a chave da TronGrid
 
-blockchain_api.py
+1. Crie uma conta em [trongrid.io](https://www.trongrid.io/) e entre no painel.
+2. Em [Dashboard > API Keys](https://www.trongrid.io/dashboard/keys), clique em **Create API Key** e dê um nome a ela.
+3. Copie a chave gerada.
 
-bip39_wordlist.py
+<img width="1434" alt="Painel de chaves da TronGrid" src="https://github.com/user-attachments/assets/2bd78b63-0d7c-4ac8-82c9-c2db0cfb983f" />
 
-Observações:
+### Como informar as chaves na Fênix
 
-Instale as bibliotecas através do arquivo requirements.txt com a lista das dependências (uma por linha) utilizando o comando:
-bash
-pip install -r requirements.txt. Este comando instala automaticamente todas as bibliotecas listadas no arquivo, com as versões especificadas.
+Você pode digitar cada chave no seu campo, na seção de chaves da tela **Buscar Ativos**, ou carregar tudo de uma vez com o botão **Selecionar Arquivo**, usando um `.txt` neste formato (modelo em [`api_keys.example.txt`](api_keys.example.txt)):
 
-O Flask usa render_template para buscar index.html em templates/.​
+```text
+ethereum=SUA_CHAVE_ETHERSCAN
+tron=SUA_CHAVE_TRONGRID
+tronscan=SUA_CHAVE_TRONSCAN
+```
 
-O front-end referencia CSS e JS servidos como estáticos; por padrão, armazene em static/.​
+Linhas começando com `#` são ignoradas. Guarde esse arquivo em local seguro e **nunca** o publique ou envie junto com o executável.
 
-Os módulos utilitários são importados como utils.X no app.py; portanto, mantenha-os em utils/.​
+## Telas
 
-Preparar o ambiente Python
-Instale o Python 3.11 a partir do site oficial, caso não tenha instalado.​
-
-Abra um terminal na pasta raiz_do_projeto/ (onde está app.py).​
-
-Crie e ative um ambiente virtual:
-
-Windows (PowerShell):
-
-python -m venv .venv​
-
-..venv\Scripts\Activate​
-
-macOS/Linux (bash/zsh):
-
-python3 -m venv .venv​
-
-source .venv/bin/activate​
-
-Instalar dependências: A aplicação utiliza Flask, requests, decimal (nativo), e bip_utils para derivação BIP32/BIP44/49/84/86. Instale com:​
-
-pip install --upgrade pip​
-
-pip install Flask requests bip-utils​
-
-Notas:
-
-bip-utils fornece Bip39SeedGenerator, Bip44/Bip49/Bip84/Bip86 e encoders de endereço para BTC, ETH/EVM e TRX usados em wallet_derivation.py.​
-
-Não há dependência externa adicional para preços: usa requests direto na API CoinGecko.​
-
-Configurar chaves de API:
-Ethereum/EVM: use uma chave do provedor compatível com “api.etherscan.io/v2/api” e parâmetro chainid para outras EVM (BSC, Polygon, Base, Optimism, Arbitrum) na mesma rota unificada.​
-
-Tron: cadastre uma TRON-PRO-API-KEY em TronGrid e forneça no campo apropriado.​
-
-Como fornecer:
-
-Na interface, existem campos para “Ethereum/EVM API Key” e “Tron API Key”.​
-
-Opcionalmente, use o botão de upload para carregar um arquivo .txt com linhas no formato:
-
-ethereum=MINHA_CHAVE_EVM
-
-tron=MINHA_CHAVE_TRON​
-
-BTC não requer chave; consultas usam Blockstream.info.​
-
-Executar o servidor: Com o ambiente virtual ativo e dependências instaladas, execute:​
-
-python app.py (Windows)​
-
-ou python3 app.py (macOS/Linux)​
-
-O servidor inicia em http://127.0.0.1:5000 e abre o navegador automaticamente após ~1,5s, se possível.​
-
-Se a janela do navegador não abrir, acesse manualmente: http://127.0.0.1:5000.​
-
-Parâmetros de execução: Host: 127.0.0.1, Porta: 5000, debug=True por padrão.​
-
-Uso da interface: Cole uma seed BIP39 válida ou monte via painel “1248” e clique para converter; a API interna /convert_1248_to_seed valida números 0–2047 e gera a seed com base no índice direto na WORD_LIST local.​
-
-Selecione redes: BTC, ETH, BSC, MATIC, TRX, BASE, OPTIMISM, ARBITRUM.​
-
-Para BTC, escolha tipos de endereço (P2PKH/44, P2SH/49, Bech32/84, Taproot/86) e ranges de conta/índice e change (externa 0, interna 1).​
-
-Informe chaves de API quando possível (melhor taxa de sucesso nas consultas) e clique “Buscar Ativos”; o front-end envia POST para /derive_and_check, depois exibe endereços com status, valor USD, caminho de derivação, chave privada e link do explorador.​
-
-Exportar resultados: Botões para exportar CSV dos resultados visíveis e de todos os endereços derivados estão disponíveis na interface.​
-
-CSV inclui colunas de endereço, rede, caminho, chave privada e tipo de endereço.​
-
-Observações de rede e limites: EVM: a API unificada usa “module=account” e “action” como balance/txlist/tokenbalance com “chainid” para redes suportadas; a mesma “apikey” é usada para todas as EVM no mesmo endpoint.​
-
-TRX: TronGrid exige TRON-PRO-API-KEY no cabeçalho; o código injeta quando fornecida.​
-
-BTC: consultas via Blockstream.info sem chave; sem histórico ou saldo retornam indicadores apropriados.​
-
-A consulta de preços usa CoinGecko simple/price apenas quando há saldo a precificar; sem chave e com tolerância a erros.​
-
-Solução de problemas: ImportError em WORD_LIST: verifique se utils/bip39_wordlist.py existe; o app avisa que a função 1248 não funcionará sem esse arquivo.​
-
-404/Template not found: confirme templates/index.html e nome do arquivo correto.​
-
-Erros EVM “limite de taxa excedido” ou “Sem resultados”: aguarde e/ou use uma API key válida; o código já trata algumas respostas “status=0” como zero-balance para seguir fluxo.​
-
-Tron “Erro na API Tron”: confira se a TRON-PRO-API-KEY está definida, copiando exatamente para o campo.​
-
-BTC sem saldo em USD: preço é buscado só quando há saldo >0; caso contrário “-” em USD é esperado.​
-
-Comandos resumidos
-Windows:
-
-python -m venv .venv​
-
-..venv\Scripts\Activate​
-
-pip install --upgrade pip​
-
-pip install Flask requests bip-utils​
-
-python app.py​
-
-macOS/Linux:
-
-python3 -m venv .venv​
-
-source .venv/bin/activate​
-
-pip install --upgrade pip​
-
-pip install Flask requests bip-utils​
-
-python3 app.py​
-
-Segurança: Chaves privadas derivadas aparecem na interface e podem ser exportadas; use apenas em ambiente offline/seguro e com seeds autorizadas para análise forense ou testes.​
-
-Chaves de API não são persistidas pelo back-end; são enviadas na requisição e usadas somente para consultas necessárias.​
-
-<img width="1454" height="954" alt="image" src="https://github.com/user-attachments/assets/26a81b89-fe4e-4e94-869e-2449b502325e" />
-<p>
-
-<img width="1364" height="795" alt="image" src="https://github.com/user-attachments/assets/5a9e1cbd-0561-4633-bb35-c94ac3dcea01" />
-
-<img width="1308" height="812" alt="image" src="https://github.com/user-attachments/assets/fd8bb074-b0f1-43d8-93de-16d1f49c9063" />
-https://etherscan.io/apidashboard
-
-<img width="1434" height="606" alt="image" src="https://github.com/user-attachments/assets/2bd78b63-0d7c-4ac8-82c9-c2db0cfb983f" />
-https://www.trongrid.io/dashboard/keys
-
-[Guia Fênix.pdf](https://github.com/user-attachments/files/23291499/Guia.Fenix.pdf)
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/02-recuperar-seed.png" alt="Recuperar Seed"><br><sub><b>Recuperar Seed:</b> palavra faltante, erro de OCR, ordem trocada, misto e passphrase.</sub></td>
+    <td width="50%"><img src="docs/img/03-identificar-seed.png" alt="Identificar Seed"><br><sub><b>Identificar Seed:</b> descobre o padrão da frase ou da chave, offline.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/04-decodificar-qr.png" alt="Decodificar QR"><br><sub><b>Decodificar QR:</b> lê QR codes e fotos de seeds.</sub></td>
+    <td><img src="docs/img/05-placa-1248.png" alt="Placa 1248"><br><sub><b>Placa 1248:</b> converte placas metálicas em palavras BIP39.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/06-monero.png" alt="Monero"><br><sub><b>Monero (XMR):</b> análise de seeds de 16 ou 25 palavras.</sub></td>
+    <td><img src="docs/img/07-modo-escuro.png" alt="Modo escuro"><br><sub><b>Modo escuro</b>, alternado no canto superior direito.</sub></td>
+  </tr>
+</table>
+
+## Rodar a partir do código-fonte
+
+Requer **Python 3.11 ou mais novo** (no Windows, marque *Add Python to PATH* na instalação).
+
+```powershell
+git clone https://github.com/VytautasZumas/Fenix.git
+cd Fenix
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+
+No macOS ou Linux, troque a ativação por `source .venv/bin/activate` (no macOS use o Python 3.12; veja o [DEPLOY.md](DEPLOY.md)).
+
+- Para abrir no navegador em vez da janela própria, defina `FENIX_NO_GUI=1` antes de rodar. Para fixar a porta, use `FENIX_PORT=7654`.
+- Os binários do `monero-wallet-rpc` não ficam no código-fonte. Para usar a análise Monero a partir do código, baixe-os conforme [`bins/monero/README.md`](bins/monero/README.md).
+- O OCR de fotos é opcional e exige o [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) instalado.
+- Testes: `python tests/run_all.py`. Empacotamento do `.exe` com PyInstaller: veja o [DEPLOY.md](DEPLOY.md).
+
+## Solução de problemas
+
+| Situação | O que fazer |
+|---|---|
+| Aviso "Consultas que falharam" | A consulta daquela rede não aconteceu ou ficou incompleta: o resultado dela **não** significa carteira vazia. Confira a chave de API e tente de novo mais tarde. |
+| `Missing/Invalid API Key` | A chave da Etherscan está ausente ou errada. Gere uma nova no painel e cole de novo. |
+| `Free API access is not supported for this chain` | A rede não está no plano grátis da Etherscan. A Fênix usa fontes alternativas automaticamente e informa o que não verificou. |
+| Rate limit ou timeout | Muitas consultas seguidas ou servidor lento. A Fênix repete a consulta sozinha. Se persistir, reduza a faixa de índices e tente de novo. |
+| Antivírus apagou o `monero-wallet-rpc` | Adicione a pasta da Fênix às exceções do antivírus e descompacte o `.zip` de novo. Detalhes em [`bins/monero/README.md`](bins/monero/README.md). |
+| A janela não abre | A Fênix usa o navegador automaticamente. O endereço local aparece no terminal. |
+
+## Segurança e uso responsável
+
+- **Uso restrito a investigações autorizadas.** As chaves privadas derivadas aparecem na tela e podem ser exportadas: use apenas com seeds sob custódia legal e num computador seguro.
+- A Fênix roda localmente. O servidor interno escuta só no próprio computador (`127.0.0.1`), em porta aleatória.
+- As consultas às blockchains revelam os endereços pesquisados aos serviços de consulta (Etherscan, TronGrid, Blockstream e outros). Identificar uma seed não exige internet.
+
+---
+
+[Guia Fênix (PDF)](https://github.com/user-attachments/files/23291499/Guia.Fenix.pdf)
