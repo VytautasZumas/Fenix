@@ -1,5 +1,33 @@
-requests
-bip_utils
-flask
-render
-jsonify
+bip_utils==2.10.0
+# App desktop offline (janela nativa, sem navegador)
+pywebview>=5.0
+# Decodificação física / OCR / QR
+pytesseract>=0.3.10
+opencv-python-headless>=4.9
+pyzbar>=0.1.9
+# Recuperação avançada (Shamir/SLIP39)
+shamir-mnemonic>=0.3.0
+blinker==1.9.0
+cbor2==5.7.1
+certifi==2025.10.5
+cffi==2.0.0
+charset-normalizer==3.4.4
+click
+coincurve==21.0.0
+crcmod==1.7
+ecdsa==0.19.1
+ed25519-blake2b==1.4.1
+Flask==3.1.2
+idna==3.11
+itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+monero>=1.1.1
+polyseed @ git+https://github.com/DiosDelRayo/polyseed-python.git
+pycparser==2.23
+pycryptodome==3.23.0
+PyNaCl==1.6.0
+requests==2.32.5
+six==1.17.0
+urllib3==2.5.0
+Werkzeug==3.1.3

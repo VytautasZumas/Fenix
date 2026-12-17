@@ -3,11 +3,11 @@
 # Fenix
 Ferramenta gratuita desenvolvida especificamente para apoiar investigações envolvendo criptoativos. A Fenix surgiu a partir das dificuldades enfrentadas por profissionais ao se depararem com uma seed de recuperação e a necessidade de derivar endereços em profundidade suficiente para localizar saldos ocultos em carteiras de ativos virtuais.
 
-Para uso imediato, basta executar o arquivo disponibilizado (compatível apenas com o sistema operacional Windows).
+Para uso imediato, baixe o arquivo .zip da versão mais recente na página [Releases](https://github.com/VytautasZumas/Fenix/releases) (atualmente **Fenix v7.0-beta**), descompacte mantendo a estrutura de pastas e execute `Fenix.exe` (compatível apenas com o sistema operacional Windows).
 
-Os scripts fonte estão organizados nas demais pastas, sendo necessário possuir o Python instalado e realizar a instalação das bibliotecas listadas no arquivo requirements.txt.
+Os scripts fonte estão organizados nas demais pastas, sendo necessário possuir o Python instalado e realizar a instalação das bibliotecas listadas no arquivo requirements.txt. Instruções detalhadas de instalação, testes e empacotamento estão em [DEPLOY.md](DEPLOY.md). Os binários do `monero-wallet-rpc` (usados na análise Monero) não ficam no código-fonte; eles vão embutidos no executável da Release (veja `bins/monero/README.md`).
 
-É imprescindível para o bom funcionamento do sistema a inserção das chaves de API da Etherscan e da Trongrid, a fim de permitir a consulta correta dos endereços gerados. É possível realizar o upload de um arquivo .txt contendo as chaves, o qual deve seguir o formato do arquivo modelo keys.txt disponível no repositório.
+É imprescindível para o bom funcionamento do sistema a inserção das chaves de API da Etherscan e da Trongrid, a fim de permitir a consulta correta dos endereços gerados. É possível realizar o upload de um arquivo .txt contendo as chaves, o qual deve seguir o formato do arquivo modelo `api_keys.example.txt` disponível no repositório. Nas redes que o plano grátis da Etherscan não cobre (BSC, Base, Optimism, Avalanche, Gnosis, Linea, Scroll), a Fenix usa automaticamente fontes gratuitas alternativas e avisa o que não pôde ser verificado.
 
 # Guia de Instalação
 Visão geral: A aplicação é um servidor web Flask que renderiza um front-end estático (HTML/CSS/JS) e expõe rotas para: converter códigos “1248” em seed BIP39 e derivar endereços para múltiplas redes, consultando saldos e histórico via APIs públicas (Blockstream, Etherscan v2-unified/Chainscan, TronGrid) e preços via CoinGecko.​

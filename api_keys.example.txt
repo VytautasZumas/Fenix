@@ -1,0 +1,12 @@
+# Modelo de arquivo de chaves de API (opcional).
+# Copie para "api keys.txt" e preencha com suas chaves. NUNCA versione nem
+# empacote o arquivo real no executável distribuído às delegacias.
+#
+# A chave "ethereum" (Etherscan) é OBRIGATÓRIA na prática: a API v2 unificada recusa
+# requisições sem chave ("Missing/Invalid API Key"), e sem ela NENHUMA rede EVM
+# (ETH, BSC, Polygon, Base, Arbitrum, Optimism, Avalanche, Gnosis, Linea, Scroll,
+# Blast) pode ser consultada. Gere uma gratuita em https://etherscan.io/apis.
+# A chave "tron" é opcional: sem ela o TronGrid funciona com limites mais baixos.
+
+ethereum=SUA_CHAVE_ETHERSCAN_AQUI
+tron=SUA_CHAVE_TRONGRID_AQUI

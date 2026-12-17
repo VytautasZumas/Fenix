@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fenix Monero  Tool</title>
+    <meta name="description" content="Investigação de carteiras Monero (XMR)">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/monero_style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+  <div class="mono-shell">
+    <aside class="mono-sidebar">
+        <div class="sb-brand">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Fênix">
+            <b>Fênix</b>
+        </div>
+        <nav>
+            <span class="sb-label">Ferramentas</span>
+            <a class="sb-item" href="/#view-busca"><i class="ph ph-magnifying-glass"></i> Buscar Ativos</a>
+            <a class="sb-item" href="/#view-recuperar"><i class="ph ph-first-aid"></i> Recuperar Seed</a>
+            <a class="sb-item" href="/#view-decodificar"><i class="ph ph-qr-code"></i> Decodificar QR</a>
+            <a class="sb-item" href="/#view-placa"><i class="ph ph-grid-nine"></i> Placa 1248</a>
+            <span class="sb-label">Moedas de Privacidade</span>
+            <a class="sb-item active" href="/monero"><i class="ph ph-shield-check"></i> Monero (XMR)</a>
+        </nav>
+        <div class="sb-footer">Uso restrito a investigações autorizadas.</div>
+    </aside>
+    <div class="mono-main">
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <img src="{{ url_for('static', filename='img/monero_logo.png') }}" alt="Monero Logo"
+                        style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="logo-text">
+                    <h1>Fenix Monero</h1>
+                    <span>Investigation Tool</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="status-indicator" id="connectionStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Conectado</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="card input-section" id="inputSection">
+                <div class="card-header">
+                    <h2>
+                        <span class="card-icon">🔑</span>
+                        Análise de Seed
+                    </h2>
+                    <p class="card-description">
+                        Insira a frase mnemônica de 16 ou 25 palavras para iniciar a investigação.
+                    </p>
+                </div>
+
+                <form id="analyzeForm" class="analyze-form">
+                    <div class="form-group">
+                        <label for="seedInput">Seed Phrase (16 ou 25 palavras)</label>
+                        <textarea id="seedInput" name="seed" rows="4"
+                            placeholder="palavra1 palavra2 palavra3 ... palavra25" required autocomplete="off"
+                            spellcheck="false"></textarea>
+                        <div class="input-hint">
+                            <span class="word-count" id="wordCount">0/25 palavras</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="walletDate">
+                                📅 Data Inicial (criação)
+                                <span class="tooltip"
+                                    data-tooltip="Data aproximada de criação da carteira. Acelera drasticamente a sincronização (início da janela).">ⓘ</span>
+                            </label>
+                            <input type="date" id="walletDate" name="wallet_date" min="2014-04-18">
+                            <div class="input-hint">
+                                <span class="date-hint">Convertida automaticamente para altura do bloco</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="restoreHeight">
+                                Altura de Restauração (início)
+                                <span class="tooltip" data-tooltip="Ou insira a altura diretamente se souber">ⓘ</span>
+                            </label>
+                            <input type="number" id="restoreHeight" name="restore_height" value="0" min="0"
+                                placeholder="0 (automático via data)">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="walletEndDate">
+                                🗓️ Data Final da Janela (opcional)
+                                <span class="tooltip"
+                                    data-tooltip="Se você sabe até quando a carteira esteve ativa, informe a data final: a análise para de sincronizar nesse ponto e só considera transações dentro da janela.">ⓘ</span>
+                            </label>
+                            <input type="date" id="walletEndDate" name="wallet_end_date" min="2014-04-18">
+                            <div class="input-hint">
+                                <span class="date-hint">Limita a busca ao período conhecido e acelera a análise</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="endHeight">
+                                Altura Final (fim)
+                                <span class="tooltip" data-tooltip="Ou insira a altura final diretamente. Deixe 0 para ir até o topo da cadeia.">ⓘ</span>
+                            </label>
+                            <input type="number" id="endHeight" name="end_height" value="0" min="0"
+                                placeholder="0 (até o topo da cadeia)">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group height-helpers">
+                            <label>Atalhos Rápidos</label>
+                            <div class="height-buttons">
+                                <button type="button" class="btn-height" data-height="0">Início (2014)</button>
+                                <button type="button" class="btn-height" data-height="1500000">~2018</button>
+                                <button type="button" class="btn-height" data-height="2000000">~2020</button>
+                                <button type="button" class="btn-height" data-height="2500000">~2022</button>
+                                <button type="button" class="btn-height" data-height="3000000">~2024</button>
+                                <button type="button" class="btn-height" data-height="3300000">~2025</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Node Selection Panel -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>
+                                🌐 Nó RPC
+                                <span class="tooltip" data-tooltip="Escolha automático para o nó mais rápido, ou selecione um específico">ⓘ</span>
+                            </label>
+                            <div class="node-selection-panel" id="nodePanel">
+                                <div class="node-mode-toggle">
+                                    <label class="radio-label">
+                                        <input type="radio" name="nodeMode" value="auto" checked onchange="toggleNodeMode()">
+                                        <span>⚡ Automático (mais rápido)</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="nodeMode" value="manual" onchange="toggleNodeMode()">
+                                        <span>🎯 Escolher nó</span>
+                                    </label>
+                                </div>
+                                <div class="node-manual-section hidden" id="nodeManualSection">
+                                    <div class="node-list" id="nodeList">
+                                        <div class="node-loading">Clique em "Testar Nós" para verificar disponibilidade</div>
+                                    </div>
+                                    <div class="node-custom-row">
+                                        <input type="text" id="customNode" placeholder="Nó customizado (ex: meunode.com:18081)">
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-small" id="testNodesBtn" onclick="testNodes()">
+                                        🔄 Testar Nós
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="analyzeBtn">
+                            <span class="btn-icon">🔍</span>
+                            <span class="btn-text">Iniciar Análise</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="card progress-section hidden" id="progressSection">
+                <div class="card-header">
+                    <h2>
+                        <span class="card-icon">⏳</span>
+                        Análise em Progresso
+                    </h2>
+                </div>
+
+                <div class="progress-content">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <span class="progress-percentage" id="progressPercentage">0%</span>
+                    </div>
+
+                    <div class="progress-info">
+                        <div class="progress-stage" id="progressStage">Iniciando...</div>
+                        <div class="progress-message" id="progressMessage">Preparando ambiente...</div>
+                    </div>
+
+                    <div class="progress-details" id="progressDetails">
+                        <div class="detail-item">
+                            <span class="detail-label">Altura Atual</span>
+                            <span class="detail-value" id="currentHeight">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Altura Alvo</span>
+                            <span class="detail-value" id="targetHeight">-</span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">
+                        Cancelar
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="card results-section hidden" id="resultsSection">
+                <div class="card-header">
+                    <h2>
+                        <span class="card-icon">📊</span>
+                        Relatório Financeiro
+                    </h2>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-small" id="copyReportBtn">
+                            📋 Copiar JSON
+                        </button>
+                        <button type="button" class="btn btn-small" id="downloadReportBtn">
+                            💾 Baixar
+                        </button>
+                        <button type="button" class="btn btn-small btn-secondary" id="newAnalysisBtn">
+                            🔄 Nova Análise
+                        </button>
+                    </div>
+                </div>
+
+                <div class="results-content">
+                    <!-- Address Card -->
+                    <div class="result-card address-card">
+                        <div class="result-card-header">
+                            <span class="result-icon">📍</span>
+                            <h3>Endereço Principal</h3>
+                        </div>
+                        <div class="address-value" id="primaryAddress">-</div>
+                        <button type="button" class="btn-copy" data-copy="primaryAddress" title="Copiar endereço">
+                            📋
+                        </button>
+                    </div>
+
+                    <!-- Cryptographic Keys Card -->
+                    <div class="result-card keys-card" id="keysCard" style="display: none;">
+                        <div class="result-card-header">
+                            <span class="result-icon">🔐</span>
+                            <h3>Chaves Criptográficas</h3>
+                            <span class="keys-warning">⚠️ SIGILOSO</span>
+                        </div>
+                        <div class="keys-grid">
+                            <div class="key-item">
+                                <label>Spend Key (Privada)</label>
+                                <div class="key-value" id="spendKeyPrivate">-</div>
+                            </div>
+                            <div class="key-item">
+                                <label>View Key (Privada)</label>
+                                <div class="key-value" id="viewKeyPrivate">-</div>
+                            </div>
+                            <div class="key-item">
+                                <label>Spend Key (Pública)</label>
+                                <div class="key-value" id="spendKeyPublic">-</div>
+                            </div>
+                            <div class="key-item">
+                                <label>View Key (Pública)</label>
+                                <div class="key-value" id="viewKeyPublic">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid (antes do saldo) -->
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value" id="totalTransactions">0</span>
+                            <span class="stat-label">Transações</span>
+                        </div>
+                        <div class="stat-item stat-in">
+                            <span class="stat-value" id="totalReceived">0</span>
+                            <span class="stat-label">Recebidas</span>
+                        </div>
+                        <div class="stat-item stat-out">
+                            <span class="stat-value" id="totalSent">0</span>
+                            <span class="stat-label">Enviadas</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="syncHeight">-</span>
+                            <span class="stat-label">Altura Sync</span>
+                        </div>
+                    </div>
+
+                    <!-- Balance Cards (saldo ao final) -->
+                    <div class="balance-grid">
+                        <div class="result-card balance-card">
+                            <div class="result-card-header">
+                                <span class="result-icon">💰</span>
+                                <h3>Saldo Total</h3>
+                            </div>
+                            <div class="balance-value">
+                                <span class="balance-xmr" id="totalBalance">0.000000000000</span>
+                                <span class="balance-unit">XMR</span>
+                            </div>
+                            <div class="balance-atomic" id="totalBalanceAtomic">0 piconero</div>
+                        </div>
+
+                        <div class="result-card balance-card">
+                            <div class="result-card-header">
+                                <span class="result-icon">🔓</span>
+                                <h3>Saldo Desbloqueado</h3>
+                            </div>
+                            <div class="balance-value">
+                                <span class="balance-xmr" id="unlockedBalance">0.000000000000</span>
+                                <span class="balance-unit">XMR</span>
+                            </div>
+                            <div class="balance-atomic" id="unlockedBalanceAtomic">0 piconero</div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions Table -->
+                    <div class="result-card transactions-card">
+                        <div class="result-card-header">
+                            <span class="result-icon">📜</span>
+                            <h3>Histórico de Transações</h3>
+                            <span class="transaction-count" id="txCount">0 transações</span>
+                        </div>
+
+                        <div class="transactions-table-wrapper">
+                            <table class="transactions-table" id="transactionsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Tipo</th>
+                                        <th>Data</th>
+                                        <th>Valor (XMR)</th>
+                                        <th>TxID</th>
+                                        <th>Bloco</th>
+                                        <th>Conf.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsBody">
+                                    <tr class="empty-row">
+                                        <td colspan="6">Nenhuma transação encontrada</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Meta Info -->
+                    <div class="meta-info" id="metaInfo">
+                        <div class="meta-item">
+                            <span class="meta-label">Node Utilizado:</span>
+                            <span class="meta-value" id="nodeUsed">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Tempo de Análise:</span>
+                            <span class="meta-value" id="analysisTime">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Data da Análise:</span>
+                            <span class="meta-value" id="analysisDate">-</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Section -->
+            <section class="card error-section hidden" id="errorSection">
+                <div class="card-header">
+                    <h2>
+                        <span class="card-icon">❌</span>
+                        Erro na Análise
+                    </h2>
+                </div>
+                <div class="error-content">
+                    <div class="error-message" id="errorMessage">
+                        Ocorreu um erro durante a análise.
+                    </div>
+                    <button type="button" class="btn btn-primary" id="retryBtn">
+                        🔄 Tentar Novamente
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>⚠️ Esta ferramenta é apenas para fins de investigação. Mantenha suas seeds seguras.</p>
+        </footer>
+    </div>
+    </div><!-- /.mono-main -->
+  </div><!-- /.mono-shell -->
+
+    <script src="{{ url_for('static', filename='js/monero_script.js') }}?v=2"></script>
+    <script>
+        // Seed Monero enviada pela página principal (detecção automática).
+        document.addEventListener('DOMContentLoaded', () => {
+            const seed = sessionStorage.getItem('fenixMoneroSeed');
+            if (!seed) return;
+            sessionStorage.removeItem('fenixMoneroSeed');
+            const el = document.getElementById('seedInput');
+            if (el) { el.value = seed; el.dispatchEvent(new Event('input')); }
+        });
+    </script>
+</body>
+
+</html>

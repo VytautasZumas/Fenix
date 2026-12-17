@@ -1,218 +1,682 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fênix - Localizador de Ativos Digitais</title>
+    <title>Fênix — Apoio em Recuperação Ativos Virtuais</title>
+    <!-- Aplica o tema salvo ANTES da pintura para evitar "flash" claro ao abrir no modo escuro. -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('appTheme') || 'light';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) { }
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=8">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
 </head>
+
 <body>
-    <div class="container">
-        <header class="header">
-            <div class="header-content">
-                <h1>Fênix</h1>
-                <div class="header-meta">
-                    <span class="version">V.0.6</span>
-                    <p class="subtitle">Localizador de Ativos Digitais em Carteiras Cripto</p>
+    <div class="app-shell">
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Fênix">
+                <div class="brand-text">
+                    <span class="brand-name">Fênix</span>
+                    <span class="brand-sub" data-i18n="app.brand_sub">Apoio em Recuperação Ativos Virtuais</span>
                 </div>
             </div>
-            <div class="header-accent"></div>
-        </header>
-
-        <main class="main-content">
-            <section class="card">
-                <div class="card-header">
-                    <div class="card-icon">🔑</div>
-                    <h2>Dados de Entrada</h2>
-                </div>
-                <div class="card-body">
-                    <div class="form-group">
-                        <label for="seedPhrase">Seed Mnemônica (12 ou 24 palavras)</label>
-                        <textarea id="seedPhrase" class="form-control" rows="3" placeholder="Cole sua seed phrase aqui ou use o decodificador abaixo..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <div class="checkbox-group horizontal">
-                            <div class="checkbox-item">
-                                <input type="checkbox" id="usePassphrase" name="usePassphrase">
-                                <label for="usePassphrase">Usar Passphrase Adicional (BIP39)</label>
-                            </div>
-                            <div class="checkbox-item">
-                                <input type="checkbox" id="useSeed1248" name="useSeed1248">
-                                <label for="useSeed1248">Decodificar Placa 1248</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group" id="passphraseGroup" style="display: none;">
-                        <label for="passphrase">Passphrase (Sensível a maiúsculas/minúsculas)</label>
-                        <input type="password" id="passphrase" class="form-control" placeholder="Insira sua passphrase opcional aqui...">
-                    </div>
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="card-header">
-                    <div class="card-icon">⚙️</div>
-                    <h2>Parâmetros de Derivação</h2>
-                </div>
-                <div class="card-body">
-                    <div class="form-group">
-                        <label>Redes/Blockchains</label>
-                        <div class="checkbox-grid">
-                            <div class="checkbox-item"><input type="checkbox" name="network" value="BTC" id="btcCheckbox" checked><label for="btcCheckbox">Bitcoin</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="network" value="ETH" id="eth" checked><label for="eth">Ethereum</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="network" value="BSC" id="bsc" checked><label for="bsc">BNB Chain</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="network" value="MATIC" id="matic" checked><label for="matic">Polygon</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="network" value="TRX" id="trx" checked><label for="trx">Tron</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="network" value="BASE" id="base" checked><label for="base">Base</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="network" value="OPTIMISM" id="optimism" checked><label for="optimism">Optimism</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="network" value="ARBITRUM" id="arbitrum" checked><label for="arbitrum">Arbitrum</label></div>
-                        </div>
-                    </div>
-                    
-                    <div class="btc-address-types">
-                        <label>Tipos de Endereço Bitcoin</label>
-                        <div class="checkbox-grid compact">
-                            <div class="checkbox-item"><input type="checkbox" name="btcAddressType" value="P2PKH" id="p2pkh" checked><label for="p2pkh">Legacy (1...)</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="btcAddressType" value="P2SH" id="p2sh" checked><label for="p2sh">SegWit (3...)</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="btcAddressType" value="BECH32" id="bech32" checked><label for="bech32">Native SegWit (bc1q...)</label></div>
-                            <div class="checkbox-item"><input type="checkbox" name="btcAddressType" value="TAPROOT" id="taproot" checked><label for="taproot">Taproot (bc1p...)</label></div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="accountRange">Contas (Account)</label>
-                            <input type="text" id="accountRange" class="form-control" value="0">
-                            <small>Ex: 0, 1, 2 ou 0-5</small>
-                        </div>
-                        <div class="form-group">
-                            <label for="indexRange">Índices (Address Index)</label>
-                            <input type="text" id="indexRange" class="form-control" value="0-10">
-                            <small>Ex: 0-100 ou 0, 5, 10</small>
-                        </div>
-                        <div class="form-group">
-                            <label>Cadeia (Change)</label>
-                            <div class="checkbox-group">
-                                <div class="checkbox-item"><input type="checkbox" name="changeType" value="0" id="changeExternal" checked><label for="changeExternal">Externa (0)</label></div>
-                                <div class="checkbox-item"><input type="checkbox" name="changeType" value="1" id="changeInternal"><label for="changeInternal">Interna (1)</label></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="card-header">
-                    <div class="card-icon">🔌</div>
-                    <h2>Chaves de API <span class="optional">(Opcional)</span></h2>
-                </div>
-                <div class="card-body">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="apiKeyEthereum">EVM Chains (Etherscan)</label>
-                            <input type="text" id="apiKeyEthereum" class="form-control" placeholder="Chave para ETH, BSC, Polygon, etc.">
-                        </div>
-                        <div class="form-group">
-                            <label for="apiKeyTron">TRON (TronGrid)</label>
-                            <input type="text" id="apiKeyTron" class="form-control" placeholder="Chave para rede Tron">
-                        </div>
-                        <div class="form-group">
-                            <label>Carregar de arquivo .txt</label>
-                            <div class="file-input-container">
-                                <label for="apiKeyUpload" class="btn btn-secondary file-upload-label">
-                                    <span class="btn-icon">📁</span>
-                                    Selecionar Arquivo
-                                </label>
-                                <input type="file" id="apiKeyUpload" accept=".txt">
-                                <span id="fileName" class="file-name-display">Nenhum arquivo selecionado.</span>
-                            </div>
-                        </div>
-                        </div>
-                </div>
-            </section>
-            
-            <div class="actions-container">
-                <button id="searchButton" class="btn btn-primary" onclick="searchAddresses()">
-                    <span class="btn-icon">🔍</span>
-                    Buscar Ativos
+            <nav class="sidebar-nav">
+                <span class="sidebar-section-label" data-i18n="nav.section_tools">Ferramentas</span>
+                <button class="sidebar-item active" data-view="view-busca" onclick="showView('view-busca')">
+                    <i class="ph ph-magnifying-glass"></i> <span data-i18n="nav.search">Buscar Ativos</span>
                 </button>
-            </div>
+                <button class="sidebar-item" data-view="view-recuperar" onclick="showView('view-recuperar')">
+                    <i class="ph ph-first-aid"></i> <span data-i18n="nav.recover">Recuperar Seed</span>
+                </button>
+                <button class="sidebar-item" data-view="view-identificar" onclick="showView('view-identificar')">
+                    <i class="ph ph-fingerprint"></i> <span data-i18n="nav.identify">Identificar Seed</span>
+                </button>
+                <button class="sidebar-item" data-view="view-decodificar" onclick="showView('view-decodificar')">
+                    <i class="ph ph-qr-code"></i> <span data-i18n="nav.decode">Decodificar QR</span>
+                </button>
+                <button class="sidebar-item" data-view="view-placa" onclick="showView('view-placa')">
+                    <i class="ph ph-grid-nine"></i> <span data-i18n="nav.plate">Placa 1248</span>
+                </button>
+                <span class="sidebar-section-label" data-i18n="nav.section_privacy">Moedas de Privacidade</span>
+                <a class="sidebar-item" href="/monero">
+                    <i class="ph ph-shield-check"></i> <span data-i18n="nav.monero">Monero (XMR)</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer" data-i18n="app.brand_footer">Uso restrito a investigações autorizadas.</div>
+        </aside>
 
-            <section class="results-area" style="display:none;">
-                 <div class="card">
-                    <div class="card-header">
-                        <div class="card-icon">📊</div>
-                        <h2>Resultados da Busca <span id="loadingSpinner" class="spinner" style="display:none;"></span></h2>
-                    </div>
-                    <div class="card-body">
-                        <p id="errorMessage" class="error-message" style="display:none;"></p>
-                        
-                        <div class="summary-info">
-                            <div class="summary-stats">
-                                <div class="stat-item">
-                                    <span class="stat-label">Endereços com atividade:</span>
-                                    <span class="stat-value" id="foundCount">0</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Valor Total Estimado:</span>
-                                    <span class="stat-value" id="totalUsdValue">$0.00</span>
-                                </div>
-                            </div>
-                            <div class="summary-actions">
-                                <button class="btn btn-secondary" onclick="exportResults('csv')">
-                                    <span class="btn-icon">📄</span>
-                                    Exportar Visíveis (CSV)
-                                </button>
-                                <button class="btn btn-secondary" onclick="exportAllResultsToCsv()">
-                                    <span class="btn-icon">📋</span>
-                                    Exportar Todos (CSV)
-                                </button>
-                            </div>
-                        </div>
-                        
-                        <div class="table-container">
-                            <table id="resultsTable">
-                                <thead>
-                                    <tr>
-                                        <th class="address-col">Endereço</th>
-                                        <th class="network-col">Rede</th> 
-                                        <th class="status-col">Status</th>
-                                        <th class="value-col">Valor (USD)</th>
-                                        <th class="path-col">Caminho</th>
-                                        <th class="private-key-col">Chave Privada</th> 
-                                        <th class="explorer-col">Explorador</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
+        <!-- ÁREA PRINCIPAL -->
+        <div class="app-main">
+            <header class="topbar">
+                <div class="topbar-title">Fênix <span>· Localizador de Ativos Virtuais em Carteiras Cripto</span></div>
+                <div class="topbar-actions">
+                    <label class="theme-switch" data-i18n-title="theme.toggle" title="Alternar modo escuro">
+                        <i class="ph ph-sun-dim"></i>
+                        <input type="checkbox" id="themeToggle" onchange="toggleTheme(this.checked)">
+                        <span class="theme-slider"></span>
+                        <i class="ph ph-moon-stars"></i>
+                    </label>
+                    <button id="langToggle" class="btn btn-secondary btn-sm" onclick="toggleLanguage()">EN</button>
                 </div>
-            </section>
-        </main>
-    </div>
+            </header>
 
-    <div id="seed1248-panel-overlay" style="display: none;">
-        <div id="seed1248-panel">
-            <div class="panel-header">
-                <h3>Decodificador de Placa 1248</h3>
-                <button id="close-panel-btn" class="close-btn">&times;</button>
-            </div>
-            <div class="panel-body">
-                <p>Marque os números conforme a placa apreendida para cada palavra. Cada palavra é representada por um número de 4 dígitos (ex: 0001 a 2048).</p>
-                <div class="panels-container"></div>
-            </div>
-            <div class="panel-footer">
-                <button class="btn btn-secondary" onclick="resetSeed1248Panel()">Limpar</button>
-                <button class="btn btn-primary" onclick="convertAndUseSeed1248()">Converter e Usar Seed</button>
+            <div class="app-content">
+
+                <!-- ===================== VIEW: BUSCAR ATIVOS ===================== -->
+                <section class="view active" id="view-busca">
+                    <div class="view-header">
+                        <h1><i class="ph ph-magnifying-glass"></i> <span data-i18n="nav.search">Buscar Ativos</span></h1>
+                        <p data-i18n="view.search_sub">Derive endereços a partir de uma seed e verifique saldos e histórico
+                            em múltiplas blockchains.</p>
+                    </div>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <div class="card-icon"><i class="ph ph-key"></i></div>
+                            <h2 data-i18n="section.input_data">Dados de Entrada</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="seedPhrase" data-i18n="label.seed_phrase">Seed Mnemônica (12 ou 24
+                                    palavras)</label>
+                                <textarea id="seedPhrase" class="form-control" rows="3"
+                                    placeholder="Cole a seed phrase aqui, ou use as ferramentas no menu lateral..."
+                                    data-i18n="placeholder.seed_phrase"></textarea>
+                            </div>
+                            <div id="seedTypeBanner" style="display:none; margin:-4px 0 14px; padding:10px 12px; border-radius:var(--radius-md); font-size:0.85rem; border:1px solid var(--border-color);"></div>
+                            <div class="form-group" style="margin-top:-6px;">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="autoDerivation" checked>
+                                    <label for="autoDerivation" data-i18n="auto.toggle">Detectar o tipo da seed e configurar a derivação automaticamente</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="checkbox-group horizontal">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="usePassphrase" name="usePassphrase">
+                                        <label for="usePassphrase" data-i18n="label.use_passphrase">Usar Passphrase
+                                            (BIP39)</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group" id="passphraseGroup" style="display: none;">
+                                <label for="passphrase" data-i18n="label.passphrase">Passphrase (Sensível a
+                                    maiúsculas/minúsculas)</label>
+                                <input type="password" id="passphrase" class="form-control"
+                                    placeholder="Insira a passphrase opcional aqui..." data-i18n="placeholder.passphrase">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <div class="card-icon"><i class="ph ph-gear"></i></div>
+                            <h2 data-i18n="section.derivation_params">Parâmetros de Derivação</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="walletPreset" data-i18n="wallet.label">Carteira usada pelo investigado</label>
+                                <select id="walletPreset" class="form-control" onchange="onWalletPresetChange()">
+                                    <option value="comuns" data-i18n="wallet.comuns">Não sei / carteiras mais comuns (recomendado)</option>
+                                    <option value="metamask">MetaMask</option>
+                                    <option value="trust">Trust Wallet</option>
+                                    <option value="exodus">Exodus</option>
+                                    <option value="ledger_live">Ledger Live</option>
+                                    <option value="ledger_legacy">Ledger Legacy / MyEtherWallet / MyCrypto</option>
+                                    <option value="trezor">Trezor Suite</option>
+                                    <option value="phantom">Phantom</option>
+                                    <option value="solflare">Solflare</option>
+                                    <option value="tronlink">TronLink</option>
+                                    <option value="todas" data-i18n="wallet.todas">Todas as carteiras da lista (varredura ampla)</option>
+                                    <option value="fenix" data-i18n="wallet.fenix">Avançado: caminhos padrão (BIP44/49/84/86), só para quem conhece o caminho</option>
+                                </select>
+                                <div id="walletPathsBox" style="margin-top:8px; font-size:0.8rem; color:var(--text-secondary); font-family:var(--font-mono); line-height:1.5;"></div>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="label.networks">Redes/Blockchains</label>
+                                <div class="checkbox-grid">
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="BTC"
+                                            id="btcCheckbox"><label for="btcCheckbox">Bitcoin</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="ETH" id="eth">
+                                            <label for="eth">Ethereum</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="BSC" id="bsc">
+                                            <label for="bsc">BNB Chain</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="MATIC"
+                                            id="matic"><label for="matic">Polygon</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="SOL" id="sol">
+                                            <label for="sol">Solana</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="TRX" id="trx">
+                                            <label for="trx">Tron</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="BASE"
+                                            id="base"><label for="base">Base</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="OPTIMISM"
+                                            id="optimism"><label for="optimism">Optimism</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="ARBITRUM"
+                                            id="arbitrum"><label for="arbitrum">Arbitrum</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="AVAX"
+                                            id="avax"><label for="avax">Avalanche</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="GNOSIS"
+                                            id="gnosis"><label for="gnosis">Gnosis</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="LINEA"
+                                            id="linea"><label for="linea">Linea</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="SCROLL"
+                                            id="scroll"><label for="scroll">Scroll</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="BLAST"
+                                            id="blast"><label for="blast">Blast</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="LTC" id="ltc">
+                                            <label for="ltc">Litecoin</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="DOGE"
+                                            id="doge"><label for="doge">Dogecoin</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="DASH"
+                                            id="dash"><label for="dash">Dash</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="BCH"
+                                            id="bch"><label for="bch">Bitcoin Cash</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="network" value="ZEC"
+                                            id="zec"><label for="zec">Zcash (t)</label></div>
+                                </div>
+                            </div>
+
+                            <div class="btc-address-types">
+                                <label data-i18n="label.btc_address_types">Tipos de Endereço Bitcoin</label>
+                                <div class="checkbox-grid compact">
+                                    <div class="checkbox-item"><input type="checkbox" name="btcAddressType" value="P2PKH"
+                                            id="p2pkh" checked><label for="p2pkh">Legacy (1...)</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="btcAddressType" value="P2SH"
+                                            id="p2sh" checked><label for="p2sh">SegWit (3...)</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="btcAddressType" value="BECH32"
+                                            id="bech32" checked><label for="bech32">Native SegWit (bc1q...)</label></div>
+                                    <div class="checkbox-item"><input type="checkbox" name="btcAddressType"
+                                            value="TAPROOT" id="taproot" checked><label for="taproot">Taproot
+                                            (bc1p...)</label></div>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="accountRange" data-i18n="label.accounts">Contas (Account)</label>
+                                    <input type="text" id="accountRange" class="form-control" value="0">
+                                    <small data-i18n="help.accounts">Ex: 0, 1, 2 ou 0-5</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="indexRange" data-i18n="label.indexes">Índices (Address Index)</label>
+                                    <input type="text" id="indexRange" class="form-control" value="0-10">
+                                    <small data-i18n="help.indexes">Ex: 0-100 ou 0, 5, 10</small>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="label.change">Cadeia (Change)</label>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item"><input type="checkbox" name="changeType" value="0"
+                                                id="changeExternal" checked><label for="changeExternal"
+                                                data-i18n="label.change_external">Externa (0)</label></div>
+                                        <div class="checkbox-item"><input type="checkbox" name="changeType" value="1"
+                                                id="changeInternal"><label for="changeInternal"
+                                                data-i18n="label.change_internal">Interna (1)</label></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-header">
+                            <div class="card-icon"><i class="ph ph-plugs"></i></div>
+                            <h2><span data-i18n="section.api_keys">Chaves de API</span> <span class="optional"
+                                    data-i18n="label.optional">(Opcional)</span></h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="apiKeyEthereum" data-i18n="label.evm_chains">EVM Chains
+                                        (Etherscan)</label>
+                                    <input type="text" id="apiKeyEthereum" class="form-control"
+                                        placeholder="Chave para ETH, BSC, Polygon, etc." data-i18n="placeholder.evm_api">
+                                </div>
+                                <div class="form-group">
+                                    <label for="apiKeyTron" data-i18n="label.tron_grid">TRON (TronGrid)</label>
+                                    <input type="text" id="apiKeyTron" class="form-control"
+                                        placeholder="Chave para rede Tron" data-i18n="placeholder.tron_api">
+                                </div>
+                                <div class="form-group">
+                                    <label for="apiKeyTronscan" data-i18n="label.tronscan">TRON (TronScan)</label>
+                                    <input type="text" id="apiKeyTronscan" class="form-control"
+                                        placeholder="Chave da TronScan (lista completa de TRC-20)" data-i18n="placeholder.tronscan_api">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="label.load_file">Carregar de arquivo .txt</label>
+                                    <div class="file-input-container">
+                                        <label for="apiKeyUpload" class="btn btn-secondary file-upload-label">
+                                            <span class="btn-icon"><i class="ph ph-folder-open"></i></span>
+                                            <span data-i18n="btn.select_file">Selecionar Arquivo</span>
+                                        </label>
+                                        <input type="file" id="apiKeyUpload" accept=".txt" style="display:none;">
+                                        <span id="fileName" class="file-name-display" data-i18n="text.no_file">Nenhum
+                                            arquivo selecionado.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="actions-container">
+                        <button id="searchButton" class="btn btn-primary" onclick="searchAddresses()">
+                            <span class="btn-icon"><i class="ph ph-magnifying-glass"></i></span>
+                            <span data-i18n="btn.search">Buscar Ativos</span>
+                        </button>
+                        <button id="cancelSearchButton" class="btn btn-secondary" type="button"
+                            onclick="cancelSearch()" style="display:none;">
+                            <span class="btn-icon"><i class="ph ph-x-circle"></i></span>
+                            <span data-i18n="btn.cancel_search">Cancelar</span>
+                        </button>
+                    </div>
+
+                    <section class="results-area" style="display:none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-icon"><i class="ph ph-chart-bar"></i></div>
+                                <h2 data-i18n="section.results">Resultados da Busca</h2>
+                            </div>
+
+                            <div id="progressContainer" style="display:none;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                    <span id="progressStatusText" style="color: var(--text-secondary); font-size: 0.85rem;"
+                                        data-i18n="text.initializing">Inicializando...</span>
+                                    <span id="progressPercent" style="font-weight: 600;">0%</span>
+                                </div>
+                                <div style="height: 6px; border-radius: 4px; overflow: hidden;">
+                                    <div id="progressBarFill"
+                                        style="height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+                                <p id="errorMessage" class="error-message" style="display:none;"></p>
+                                <div id="warningMessage" class="warning-message" style="display:none;"></div>
+
+                                <div class="summary-info">
+                                    <div class="summary-stats">
+                                        <div class="stat-item">
+                                            <span class="stat-label" data-i18n="label.found_addresses">Endereços com
+                                                atividade:</span>
+                                            <span class="stat-value" id="foundCount">0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label" data-i18n="label.total_value">Valor Total
+                                                Estimado:</span>
+                                            <span class="stat-value" id="totalUsdValue">$0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="summary-actions">
+                                        <button class="btn btn-secondary" onclick="exportResults('csv')">
+                                            <span class="btn-icon"><i class="ph ph-file-csv"></i></span>
+                                            <span data-i18n="btn.export_visible">Exportar Visíveis (CSV)</span>
+                                        </button>
+                                        <button class="btn btn-secondary" onclick="exportAllResultsToCsv()">
+                                            <span class="btn-icon"><i class="ph ph-copy"></i></span>
+                                            <span data-i18n="btn.export_all">Exportar Todos (CSV)</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="table-container">
+                                    <table id="resultsTable">
+                                        <thead>
+                                            <tr>
+                                                <th class="address-col" data-i18n="th.address">Endereço</th>
+                                                <th class="network-col" data-i18n="th.network">Rede</th>
+                                                <th class="status-col" data-i18n="th.status">Status</th>
+                                                <th class="value-col" data-i18n="th.value">Valor (USD)</th>
+                                                <th class="path-col" data-i18n="th.path">Caminho</th>
+                                                <th class="private-key-col" data-i18n="th.private_key">Chave Privada</th>
+                                                <th class="explorer-col" data-i18n="th.explorer">Explorador</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- ===================== VIEW: RECUPERAR SEED (UNIFICADA) ===================== -->
+                <section class="view" id="view-recuperar">
+                    <div class="view-header">
+                        <h1><i class="ph ph-first-aid"></i> <span data-i18n="nav.recover">Recuperar Seed</span></h1>
+                        <p data-i18n="rec.sub">Reconstrua uma seed parcial, com erro de digitação, fora de ordem ou
+                            protegida por passphrase — tudo em um só lugar. Use um endereço-alvo para eliminar
+                            candidatas falsas.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <!-- Seletor de modo -->
+                            <div class="mode-tabs" id="rec-mode-tabs">
+                                <button type="button" class="mode-tab active" data-mode="missing"
+                                    onclick="switchRecMode('missing')">
+                                    <i class="ph ph-puzzle-piece"></i>
+                                    <span data-i18n="rec.mode_missing">Palavra faltante</span>
+                                </button>
+                                <button type="button" class="mode-tab" data-mode="typo"
+                                    onclick="switchRecMode('typo')">
+                                    <i class="ph ph-pencil-simple-line"></i>
+                                    <span data-i18n="rec.mode_typo">Corrigir erro/OCR</span>
+                                </button>
+                                <button type="button" class="mode-tab" data-mode="permutation"
+                                    onclick="switchRecMode('permutation')">
+                                    <i class="ph ph-shuffle"></i>
+                                    <span data-i18n="rec.mode_perm">Ordem trocada</span>
+                                </button>
+                                <button type="button" class="mode-tab" data-mode="mixed"
+                                    onclick="switchRecMode('mixed')">
+                                    <i class="ph ph-dots-three-outline"></i>
+                                    <span data-i18n="rec.mode_mixed">Misto</span>
+                                </button>
+                                <button type="button" class="mode-tab" data-mode="passphrase"
+                                    onclick="switchRecMode('passphrase')">
+                                    <i class="ph ph-lock-key"></i>
+                                    <span data-i18n="rec.mode_pass">Passphrase</span>
+                                </button>
+                            </div>
+
+                            <p id="rec-help" class="rec-help"></p>
+
+                            <!-- Controles de comprimento + opções (modos de palavra) -->
+                            <div id="rec-word-controls" class="recovery-options"
+                                style="margin-bottom: 16px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <label for="recLengthSel" style="font-weight:500;"><span
+                                            data-i18n="rec.length">Tamanho</span>:</label>
+                                    <select id="recLengthSel" class="form-control" style="width:auto;"
+                                        onchange="renderRecWords(parseInt(this.value))">
+                                        <option value="12">12</option>
+                                        <option value="15">15</option>
+                                        <option value="18">18</option>
+                                        <option value="21">21</option>
+                                        <option value="24">24</option>
+                                    </select>
+                                    <span data-i18n="rec.words">palavras</span>
+                                </div>
+                                <div id="rec-missing-opt" style="display: flex; gap: 8px; align-items: center;">
+                                    <input type="checkbox" id="recUnknownPos" onchange="renderRecWords()">
+                                    <label for="recUnknownPos" style="cursor:pointer; font-weight:500;"
+                                        data-i18n="rec.unknown_pos">Não sei a posição da palavra faltante</label>
+                                </div>
+                                <div id="rec-electrum-group" style="display: none; gap: 8px; align-items: center;">
+                                    <input type="checkbox" id="recElectrum">
+                                    <label for="recElectrum" style="cursor:pointer; font-weight:500;"
+                                        data-i18n="rec.electrum">Seed Electrum (não BIP39)</label>
+                                </div>
+                            </div>
+
+                            <!-- Grade de palavras (missing / typo / permutation) -->
+                            <div id="rec-words-grid" class="recovery-grid"></div>
+
+                            <!-- Grupo de passphrase -->
+                            <div id="rec-pass-group" style="display:none;">
+                                <label style="font-size:0.82rem; margin-top:4px; display:block;"
+                                    data-i18n="rec.pp_seed">Seed base (12/24 palavras)</label>
+                                <textarea id="recPassSeed" class="form-control" rows="2"
+                                    placeholder="abandon abandon ... about"></textarea>
+                                <label style="font-size:0.82rem; margin-top:10px; display:block;"
+                                    data-i18n="rec.pp_dict">Passphrases candidatas (uma por linha)</label>
+                                <textarea id="recPassList" class="form-control" rows="4"
+                                    placeholder="senha1&#10;apelido&#10;data_nascimento"></textarea>
+                                <label style="font-size:0.82rem; margin-top:10px; display:block;"
+                                    data-i18n="rec.pp_masks">Máscaras (opcional; ?d=dígito, ?l=letra). Ex:
+                                    joao?d?d?d?d</label>
+                                <textarea id="recPassMasks" class="form-control" rows="2"
+                                    placeholder="joao?d?d?d?d"></textarea>
+                            </div>
+
+                            <!-- Filtro de endereço-alvo (compartilhado) -->
+                            <div class="recovery-filter" id="rec-filter" style="padding: 14px; margin: 18px 0;">
+                                <h4 style="margin:0 0 8px 0; font-size:0.82rem; text-transform:uppercase;">
+                                    <i class="ph ph-crosshair"></i>
+                                    <span id="rec-filter-label" data-i18n="rec.filter_opt">Endereço-alvo
+                                        (opcional)</span>
+                                </h4>
+                                <p style="font-size:0.8em; margin-bottom:10px;" data-i18n="rec.filter_help">Se você
+                                    conhece parte de um endereço da carteira (print, extrato, blockchain), informe-o
+                                    para descartar automaticamente as seeds erradas.</p>
+                                <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px;">
+                                    <input type="text" id="recFilterAddress" class="form-control"
+                                        placeholder="0x7a... / T9y... / 1A..." style="font-family:monospace;">
+                                    <select id="recFilterNetwork" class="form-control">
+                                        <option value="AUTO">Detectar automaticamente</option>
+                                        <option value="EVM">EVM (ETH/BSC/Polygon...)</option>
+                                        <option value="TRX">TRON (TRX)</option>
+                                        <option value="SOL">Solana (SOL)</option>
+                                        <option value="BTC_LEGACY">Bitcoin (Legacy/P2PKH)</option>
+                                        <option value="BTC_SEGWIT">Bitcoin (SegWit/P2SH)</option>
+                                        <option value="BTC_NATIVE">Bitcoin (Native/Bech32)</option>
+                                        <option value="BTC_TAPROOT">Bitcoin (Taproot/bc1p)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="actions-container" style="margin:0; display:flex; gap:10px; align-items:center;">
+                                <button id="btnRecRun" class="btn btn-primary" onclick="runRecovery()">
+                                    <span class="btn-icon"><i class="ph ph-magnifying-glass"></i></span>
+                                    <span data-i18n="rec.run">Recuperar</span>
+                                </button>
+                                <button id="btnRecCancel" class="btn btn-secondary" onclick="cancelRecovery()"
+                                    style="display:none; align-items:center; gap:6px;">
+                                    <i class="ph ph-x-circle"></i>
+                                    <span data-i18n="rec.cancel">Cancelar</span>
+                                </button>
+                            </div>
+
+                            <!-- Barra de progresso (streaming): aparece durante a recuperação. -->
+                            <div id="recProgress" style="display:none; margin-top:14px;">
+                                <span id="recProgressText"
+                                    style="font-size:0.8em; color:var(--text-secondary);"></span>
+                                <div style="height:6px; border-radius:3px; margin-top:5px; background:var(--bg-tertiary, rgba(127,127,127,0.2)); overflow:hidden;">
+                                    <div id="recProgressBar"
+                                        style="width:0%; height:100%; background:var(--accent-primary); transition:width 0.3s;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mensagem de status/erro desta aba (a busca principal usa outro
+                                 elemento, em view-busca, que não aparece aqui). -->
+                            <p id="recStatus" class="error-message" style="display:none; margin-top:15px;"></p>
+
+                            <!-- Resultados -->
+                            <div id="recovery-results" style="margin-top: 20px; display: none;">
+                                <div
+                                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
+                                    <h4><span data-i18n="text.valid_candidates">Candidatas Válidas Encontradas</span>
+                                        (<span id="recovery-count">0</span>)</h4>
+                                    <button class="btn btn-secondary btn-sm" onclick="runBatchBalanceCheck()"
+                                        id="btnBatchCheck">
+                                        <i class="ph ph-lightning"></i>
+                                        <span data-i18n="btn.check_balances">Verificar Saldos (Auto)</span>
+                                    </button>
+                                </div>
+                                <div id="batchProgress" style="display:none; margin-bottom:10px;">
+                                    <span id="batchStatusText"
+                                        style="font-size:0.8em; color:var(--text-secondary);">Iniciando...</span>
+                                    <div style="height:4px; border-radius:2px; margin-top:4px;">
+                                        <div id="batchProgressBar" style="width:0%; height:100%; transition:width 0.3s;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="table-container" style="max-height: 320px; overflow-y: auto;">
+                                    <table id="recovery-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align:left;" data-i18n="rec.th_seed">Seed reconstruída
+                                                </th>
+                                                <th style="width:130px;" data-i18n="rec.th_balance">Saldo est.</th>
+                                                <th style="width:60px;" data-i18n="rec.th_action">Usar</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== VIEW: DECODIFICAR QR / PLACA POR PREFIXO ===================== -->
+                <!-- ===================== VIEW: IDENTIFICAR SEED ===================== -->
+                <section class="view" id="view-identificar">
+                    <div class="view-header">
+                        <h1><i class="ph ph-fingerprint"></i> <span data-i18n="ident.title">Identificar Tipo de Seed</span></h1>
+                        <p data-i18n="ident.sub">Descubra se a frase é BIP39, Electrum, Monero, SLIP39 (Shamir), Aezeed (Lightning), Algorand, TON e outros. Tudo offline: a frase não sai deste computador.</p>
+                    </div>
+                    <div class="card">
+                        <div class="panel-body">
+                            <p style="font-size: 0.85rem; margin-bottom: 8px;" data-i18n="ident.help">Cole a frase (aceita vírgulas, quebras de linha e listas numeradas) ou uma chave (xprv, WIF, hex).</p>
+                            <textarea id="identSeedInput" class="form-control" rows="3" data-i18n="ident.placeholder"
+                                placeholder="palavra1 palavra2 palavra3 ..."></textarea>
+                            <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+                                <button class="btn btn-primary" onclick="runIdentifySeed()">
+                                    <span class="btn-icon"><i class="ph ph-fingerprint"></i></span>
+                                    <span data-i18n="ident.run">Identificar</span>
+                                </button>
+                                <button class="btn btn-secondary" onclick="identFromSearch()">
+                                    <i class="ph ph-arrow-down"></i> <span data-i18n="ident.from_search">Trazer a seed da busca</span>
+                                </button>
+                            </div>
+
+                            <div id="ident-result" style="margin-top: 18px; display:none;">
+                                <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-secondary);"
+                                    data-i18n="ident.result">Resultado</h4>
+                                <div id="ident-result-body"></div>
+                                <button class="btn btn-primary btn-sm" id="ident-use-btn"
+                                    style="margin-top:10px; display:none;" onclick="useIdentifiedSeed()">
+                                    <i class="ph ph-arrow-right"></i> <span data-i18n="ident.use">Usar na busca de ativos</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="view" id="view-decodificar">
+                    <div class="view-header">
+                        <h1><i class="ph ph-qr-code"></i> <span data-i18n="modal.decode_title">Decodificar QR /
+                                Prefixos</span></h1>
+                        <p data-i18n="decode.sub">Leia um QR code apreendido ou reconstrua uma seed a partir dos
+                            prefixos de 4 letras de cada palavra.</p>
+                    </div>
+                    <div class="card">
+                        <div class="panel-body">
+                            <div class="mode-tabs" style="margin-bottom: 16px;">
+                                <button type="button" class="mode-tab active" data-dmode="qr"
+                                    onclick="switchDecodeMode('qr')">
+                                    <i class="ph ph-qr-code"></i> <span data-i18n="decode.mode_qr">QR Code</span>
+                                </button>
+                                <button type="button" class="mode-tab" data-dmode="prefixes"
+                                    onclick="switchDecodeMode('prefixes')">
+                                    <i class="ph ph-text-aa"></i>
+                                    <span data-i18n="decode.mode_prefix">Prefixo (4 letras)</span>
+                                </button>
+                            </div>
+
+                            <div id="decode-file-group">
+                                <p style="font-size: 0.85rem; margin-bottom: 8px;" data-i18n="decode.file_help">Selecione
+                                    uma foto/print do QR apreendido.</p>
+                                <input type="file" id="decodeImageFile" accept="image/*" class="form-control"
+                                    style="margin-bottom:10px;">
+                            </div>
+
+                            <div id="decode-prefix-group" style="display:none;">
+                                <p style="font-size: 0.85rem; margin-bottom: 8px;" data-i18n="decode.prefix_help">Digite os
+                                    prefixos (4 primeiras letras de cada palavra), separados por espaço ou linha. Ex: aban
+                                    abou acce</p>
+                                <textarea id="decodePrefixInput" class="form-control" rows="3"
+                                    placeholder="aban abou acce ..."></textarea>
+                            </div>
+
+                            <button class="btn btn-primary" style="margin-top:12px;" onclick="runDecodeImage()">
+                                <span class="btn-icon"><i class="ph ph-scan"></i></span>
+                                <span data-i18n="decode.run">Decodificar</span>
+                            </button>
+
+                            <div id="decode-result" style="margin-top: 18px; display:none;">
+                                <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-secondary);"
+                                    data-i18n="decode.result">Resultado</h4>
+                                <div id="decode-result-body"
+                                    style="padding: 12px; border-radius: 8px; font-family: monospace; font-size: 0.88rem; word-break: break-word;">
+                                </div>
+                                <button class="btn btn-primary btn-sm" id="decode-use-btn"
+                                    style="margin-top:10px; display:none;" onclick="useDecodedSeed()">
+                                    <i class="ph ph-arrow-right"></i> <span data-i18n="decode.use">Usar como seed</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===================== VIEW: PLACA 1248 ===================== -->
+                <section class="view" id="view-placa">
+                    <div class="view-header">
+                        <h1><i class="ph ph-grid-nine"></i> <span data-i18n="panel.1248_title">Decodificador de Placa
+                                1248</span></h1>
+                    </div>
+                    <div class="card">
+                        <div class="panel-body">
+                            <p data-i18n="panel.1248_instr">Marque os números conforme a placa apreendida para cada
+                                palavra. Cada palavra é representada por um número de 4 dígitos (ex: 0001 a 2048).</p>
+
+                            <div class="recovery-options"
+                                style="margin-bottom: 20px; display: flex; gap: 20px; align-items:center;">
+                                <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                    <input type="radio" name="seed1248Length" value="12" checked
+                                        onchange="update1248Visibility(this.value)"> 12 Palavras
+                                </label>
+                                <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                    <input type="radio" name="seed1248Length" value="24"
+                                        onchange="update1248Visibility(this.value)"> 24 Palavras
+                                </label>
+                            </div>
+
+                            <div class="recovery-filter"
+                                style="margin-bottom: 20px; display: flex; gap: 20px; align-items:center; padding: 12px;">
+                                <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);"
+                                    data-i18n="label.index_mode">Modo de Indexação:</span>
+                                <label style="cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                                    <input type="radio" name="seed1248Base" value="1" checked>
+                                    <span data-i18n="label.base_1">Base 1 (Padrão/Mais Comum)</span>
+                                </label>
+                                <label style="cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                                    <input type="radio" name="seed1248Base" value="0">
+                                    <span data-i18n="label.base_0">Base 0 (Alternativo)</span>
+                                </label>
+                            </div>
+                            <div class="panels-container"></div>
+                        </div>
+                        <div class="panel-footer">
+                            <button class="btn btn-secondary" onclick="resetSeed1248Panel()"
+                                data-i18n="btn.clear">Limpar</button>
+                            <button class="btn btn-primary" onclick="convertAndUseSeed1248()"
+                                data-i18n="btn.convert_use">Converter e Usar Seed</button>
+                        </div>
+                    </div>
+                </section>
+
             </div>
         </div>
     </div>
-    
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <script src="{{ url_for('static', filename='js/translations.js') }}?v=16"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}?v=16"></script>
 </body>
+
 </html>

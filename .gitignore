@@ -1,0 +1,34 @@
+# Ambiente Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Segredos — NUNCA versionar nem empacotar chaves reais
+api keys.txt
+api_keys.txt
+*.key
+.env
+
+# Dados sensíveis de investigação (carteiras/caches Monero)
+temp_wallets/*
+!temp_wallets/.gitkeep
+
+# Artefatos de build
+build/
+dist/
+*.spec.bak
+
+# SO
+.DS_Store
+
+# Cópias locais e ambientes extras (pasta de trabalho no OneDrive)
+_backup_*/
+venv312/
+keys.txt
+.claude/
+
+# Binários do monero-wallet-rpc: grandes demais para o código-fonte.
+# Vão embutidos no executável da Release (ver bins/monero/README.md).
+bins/monero/*/
