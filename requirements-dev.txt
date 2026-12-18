@@ -1,3 +1,0 @@
-# Dependências só para desenvolvimento/testes (não vão no executável distribuído).
--r requirements.txt
-qrcode>=7.0   # geração de QR sintético nos testes de decodificação física
