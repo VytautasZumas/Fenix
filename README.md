@@ -34,7 +34,7 @@ A partir de uma seed apreendida (frase de 12/24 palavras, placa metálica, QR ou
 | **Buscar Ativos** | Deriva endereços a partir de uma seed BIP39 ou Electrum (com passphrase opcional) e verifica saldo, tokens, NFTs e histórico. Detecta o tipo da seed e sugere os caminhos de derivação das carteiras mais comuns, ou da carteira usada pelo investigado. Exporta CSV. |
 | **Recuperar Seed** | Reconstrói seeds com palavra faltante, erro de digitação ou OCR, palavras fora de ordem, casos mistos e passphrase. Um endereço-alvo opcional descarta as candidatas erradas. |
 | **Identificar Seed** | Descobre se a frase é BIP39, Electrum, Monero, SLIP39 (Shamir), Aezeed (Lightning), Algorand, TON e outros. Também reconhece chaves (xprv, WIF, hex). Funciona offline. |
-| **Decodificar QR** | Lê QR codes e fotos de seeds (com OCR opcional) e devolve a frase para a busca. |
+| **Decodificar QR** | Lê QR codes apreendidos e reconstrói seeds a partir dos prefixos de 4 letras de cada palavra. |
 | **Placa 1248** | Converte placas metálicas no padrão 1248 (e placas de prefixo de 4 letras) em palavras BIP39. |
 | **Monero (XMR)** | Analisa seeds Monero de 16 ou 25 palavras com janela de datas/blocos, usando o `monero-wallet-rpc` embutido. |
 
@@ -123,7 +123,6 @@ No macOS ou Linux, troque a ativação por `source .venv/bin/activate` (no macOS
 
 - Para abrir no navegador em vez da janela própria, defina `FENIX_NO_GUI=1` antes de rodar. Para fixar a porta, use `FENIX_PORT=7654`.
 - Os binários do `monero-wallet-rpc` não ficam no código-fonte. Para usar a análise Monero a partir do código, baixe-os conforme [`bins/monero/README.md`](bins/monero/README.md).
-- O OCR de fotos é opcional e exige o [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) instalado.
 - Empacotamento do `.exe`: `pip install pyinstaller` e depois `pyinstaller Fenix.spec`.
 
 ## Solução de problemas
@@ -145,4 +144,4 @@ No macOS ou Linux, troque a ativação por `source .venv/bin/activate` (no macOS
 
 ---
 
-[Guia Fênix (PDF)](https://github.com/user-attachments/files/23291499/Guia.Fenix.pdf)
+[Manual do Usuário da Fênix (PDF)](docs/Manual-do-Usuario-Fenix.pdf)
