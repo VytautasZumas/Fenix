@@ -69,8 +69,6 @@ Bitcoin, Solana, Litecoin, Dogecoin, Dash, Bitcoin Cash, Zcash e Monero não pre
 2. Acesse [etherscan.io/apidashboard](https://etherscan.io/apidashboard) e clique em **Add** para criar uma chave.
 3. Copie o **API Key Token** gerado.
 
-<img width="1308" alt="Painel de chaves da Etherscan" src="https://github.com/user-attachments/assets/fd8bb074-b0f1-43d8-93de-16d1f49c9063" />
-
 > **Plano gratuito da Etherscan:** desde 2025 o plano grátis não cobre BSC, Base, Optimism, Avalanche, Gnosis, Scroll e Blast, e limita o uso a 3 consultas por segundo. Nessas redes a Fênix passa automaticamente para fontes gratuitas alternativas (Blockscout, Routescan e nós públicos) e avisa, no resultado, o que não pôde ser verificado. Para cobertura completa dessas redes é preciso um plano pago da Etherscan. A Blast ainda não tem fonte gratuita alternativa.
 
 ### Como obter a chave da TronGrid
@@ -78,8 +76,6 @@ Bitcoin, Solana, Litecoin, Dogecoin, Dash, Bitcoin Cash, Zcash e Monero não pre
 1. Crie uma conta em [trongrid.io](https://www.trongrid.io/) e entre no painel.
 2. Em [Dashboard > API Keys](https://www.trongrid.io/dashboard/keys), clique em **Create API Key** e dê um nome a ela.
 3. Copie a chave gerada.
-
-<img width="1434" alt="Painel de chaves da TronGrid" src="https://github.com/user-attachments/assets/2bd78b63-0d7c-4ac8-82c9-c2db0cfb983f" />
 
 ### Como informar as chaves na Fênix
 
@@ -123,12 +119,12 @@ pip install -r requirements.txt
 python app.py
 ```
 
-No macOS ou Linux, troque a ativação por `source .venv/bin/activate` (no macOS use o Python 3.12; veja o [DEPLOY.md](DEPLOY.md)).
+No macOS ou Linux, troque a ativação por `source .venv/bin/activate` (no macOS use o Python 3.12).
 
 - Para abrir no navegador em vez da janela própria, defina `FENIX_NO_GUI=1` antes de rodar. Para fixar a porta, use `FENIX_PORT=7654`.
 - Os binários do `monero-wallet-rpc` não ficam no código-fonte. Para usar a análise Monero a partir do código, baixe-os conforme [`bins/monero/README.md`](bins/monero/README.md).
 - O OCR de fotos é opcional e exige o [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) instalado.
-- Testes: `python tests/run_all.py`. Empacotamento do `.exe` com PyInstaller: veja o [DEPLOY.md](DEPLOY.md).
+- Empacotamento do `.exe`: `pip install pyinstaller` e depois `pyinstaller Fenix.spec`.
 
 ## Solução de problemas
 
